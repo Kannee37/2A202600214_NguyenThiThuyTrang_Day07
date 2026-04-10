@@ -177,9 +177,9 @@ class ChunkingStrategyComparator:
             comparison[name] = {
                 "chunks": chunks,
                 "count": chunk_count,
-                "avg_chunk_length": sum(chunk_lengths) / chunk_count if chunk_count > 0 else 0,
-                "max_chunk_length": max(chunk_lengths) if chunk_count > 0 else 0,
-                "min_chunk_length": min(chunk_lengths) if chunk_count > 0 else 0,
+                "avg_length": sum(chunk_lengths) / chunk_count if chunk_count > 0 else 0,
+                "max_length": max(chunk_lengths) if chunk_count > 0 else 0,
+                "min_length": min(chunk_lengths) if chunk_count > 0 else 0,
             }
 
         return comparison

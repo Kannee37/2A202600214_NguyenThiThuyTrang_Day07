@@ -28,7 +28,7 @@ class EmbeddingStore:
 
         try:
             import chromadb
-
+            self._use_chroma = False
             # TODO: initialize chromadb client + collection
             self._client = chromadb.Client()
             self._collection = self._client.get_or_create_collection(name=collection_name)
@@ -123,7 +123,7 @@ class EmbeddingStore:
                 output.append({
                     "id": results["ids"][0][i],
                     "content": results["documents"][0][i],
-                    "score": results["distances"][0][i],
+                    "score": -results["distances"][0][i],
                     "metadata": results["metadatas"][0][i],
                 })
 
@@ -134,8 +134,8 @@ class EmbeddingStore:
     def get_collection_size(self) -> int:
         """Return the total number of stored chunks."""
         # TODO
-        if self._use_chroma:
-            return self._collection.count()
+        # if self._use_chroma:
+        #     return self._collection.count()
         return len(self._store)
 
     def search_with_filter(self, query: str, top_k: int = 3, metadata_filter: dict = None) -> list[dict]:
@@ -156,7 +156,7 @@ class EmbeddingStore:
             for i in range(len(results["documents"][0])):
                 output.append({
                     "id": results["ids"][0][i],
-                    "text": results["documents"][0][i],
+                    "content": results["documents"][0][i],
                     "metadata": results["metadatas"][0][i],
                 })
             return output
@@ -171,23 +171,12 @@ class EmbeddingStore:
 
         return self._search_records(query, filtered, top_k)
 
-    def delete_document(self, doc_id: str) -> bool:
-        """
-        Remove all chunks belonging to a document.
+def delete_document(self, doc_id: str) -> bool:
+    before = len(self._store)
 
-        Returns True if any chunks were removed, False otherwise.
-        """
-        # TODO: remove all stored chunks where metadata['doc_id'] == doc_id
-        if self._collection:
-            results = self._collection.get(
-                where={"doc_id": doc_id},
-                include=["ids"]
-            )
+    self._store = [
+        r for r in self._store
+        if r["metadata"].get("doc_id") != doc_id
+    ]
 
-            if results and results["ids"]:
-                self._collection.delete(ids=results["ids"])
-        else:
-            self._store = [
-                r for r in self._store
-                if r["metadata"].get("doc_id") != doc_id
-            ]
+    return len(self._store) < before
